@@ -1,0 +1,28 @@
+/* halaman.css: gaya halaman berita, daftar info, dan tautan slide */
+.slide a { display: block; height: 100%; color: inherit; text-decoration: none; }
+.kepala-bagian { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1.5rem; }
+.kepala-bagian h2 { margin: 0; }
+.tautan-semua { font-weight: 600; color: var(--hijau); }
+.judul-halaman { padding: 3rem 0 1.5rem; }
+.judul-halaman h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--hijau); }
+.judul-halaman p { color: #3A4A63; }
+.filter { display: grid; gap: 1rem; margin-bottom: 2rem; }
+.filter input { width: 100%; max-width: 420px; padding: .7rem 1rem; border: 1px solid var(--garis); border-radius: 10px; font: inherit; background: var(--putih); }
+.filter input:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.kategori-baris { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kategori-baris button { padding: .45rem 1rem; border: 1px solid var(--garis); border-radius: 999px; background: var(--putih); color: var(--teks); font: 500 .9rem "Inter", sans-serif; cursor: pointer; }
+.kategori-baris button[aria-pressed="true"] { background: var(--hijau); border-color: var(--hijau); color: var(--putih); }
+a.kartu-foto { display: block; text-decoration: none; color: inherit; }
+.kartu-foto time { margin-top: .6rem; }
+.kartu-foto p { margin: .5rem 0 0; color: #3A4A63; font-size: .95rem; }
+.status-daftar { margin: 1.5rem 0; color: #3A4A63; }
+.muat-lebih { display: flex; justify-content: center; margin-top: 2rem; }
+.artikel { max-width: 780px; padding: 3rem 0 4rem; }
+.artikel .kembali { display: inline-block; margin-bottom: 1.5rem; font-weight: 600; color: var(--hijau); }
+.artikel h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin: .5rem 0; }
+.artikel .meta { color: #5A6B80; margin-bottom: 1.5rem; }
+.artikel img.utama { display: block; width: 100%; height: auto; max-height: 440px; object-fit: cover; border-radius: var(--radius); margin-bottom: 1.75rem; }
+.artikel .isi p { max-width: none; font-size: 1.05rem; }
+.terkait { margin-top: 3rem; }
+.terkait h2 { font-size: 1.3rem; }
+.terkait .grid-3 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
