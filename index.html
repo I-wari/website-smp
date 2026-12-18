@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website Sekolah</title>
+  <meta name="description" content="Website resmi sekolah.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="wadah">
+      <span data-isi="alamat"></span>
+      <span data-isi="telepon"></span>
+      <span data-isi="email"></span>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="wadah">
+      <a class="merek" href="index.html" data-isi="nama_sekolah">Memuat…</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wadah">
+        <h1 data-isi="nama_sekolah">Memuat…</h1>
+        <p class="tagline" data-isi="tagline"></p>
+      </div>
+    </section>
+
+    <section class="wadah bagian">
+      <div class="status" id="status" data-state="memuat">
+        <h2>Koneksi ke database</h2>
+        <p id="status-teks">Sedang memeriksa koneksi…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wadah">
+      <p>© <span id="tahun"></span> <span data-isi="nama_sekolah"></span></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
