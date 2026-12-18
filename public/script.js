@@ -4,11 +4,9 @@ const SUPABASE_URL = "https://ovlenkaeyoeyuuohyvjw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HcO__EvYwa2o7Mk459PZGQ_aXBmV2-u";
 
 // Menu utama. Halaman Profil dan lainnya ditambahkan di Tahap 3.
-const MENU = [
-  ["Beranda", "index.html"], ["Program", "#program"], ["Kegiatan", "#kegiatan"],
-  ["PPDB", "#ppdb"], ["Kontak", "#kontak"],
-];
-const tautan = () => MENU.map(([t, h], i) => `<a href="${h}"${i === 0 ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+const MENU = [["Beranda", "/"], ["Program", "/#program"], ["Berita", "/berita"], ["PPDB", "/#ppdb"], ["Kontak", "#kontak"]];
+const sekarang = location.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const tautan = () => MENU.map(([t, h]) => `<a href="${h}"${h === sekarang || (h === "/" && sekarang === "/index") ? ' aria-current="page"' : ""}>${t}</a>`).join("");
 
 // Logo sementara (bulan sabit, bintang, buku). Ganti dengan logo resmi sekolah.
 const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 6a13 13 0 1 0 8 22 10 10 0 1 1-8-22z" fill="#0F5A43"/><path d="M35 6l1.4 3 3.2.4-2.4 2.2.7 3.2L35 13l-2.9 1.8.7-3.2-2.4-2.2 3.2-.4z" fill="#C9A24D"/><path d="M4 32l20 4 20-4-4 10-16-4-16 4z" fill="#C9A24D"/><path d="M8 30l16 8 16-8" fill="none" stroke="#0F5A43" stroke-width="3"/></svg>`;
@@ -18,9 +16,9 @@ const HEADER = `
     <span data-isi="alamat"></span><span data-isi="telepon"></span><span data-isi="email"></span>
   </div></div>
   <header class="header"><div class="wadah bar">
-    <a class="merek" href="index.html">${LOGO}<span class="nama" data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</span></a>
+    <a class="merek" href="/">${LOGO}<span class="nama" data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</span></a>
     <nav id="nav" class="nav" aria-label="Menu utama">${tautan()}</nav>
-    <a class="tombol tombol-hijau" href="#ppdb" data-tautan="ppdb">Daftar PPDB</a>
+    <a class="tombol tombol-hijau" href="/#ppdb" data-tautan="ppdb">Daftar PPDB</a>
     <button class="menu-tombol" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div></header>`;
 
@@ -107,6 +105,27 @@ function pasangParalaks() {
   gerak();
 }
 
+// ----- Pembantu bersama -----
+function el(tag, kelas, teks) {
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks) e.textContent = teks;
+  return e;
+}
+async function ambilTabel(jalur) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${jalur}`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" } });
+  if (!r.ok) throw new Error("Supabase menjawab status " + r.status);
+  return r.json();
+}
+// Hanya alamat https atau jalur relatif sederhana yang diterima untuk gambar.
+function urlFoto(nilai) {
+  if (!nilai) return "";
+  if (/^https:\/\//i.test(nilai)) return nilai;
+  if (/^[\w\-./]+$/.test(nilai)) return nilai.startsWith("/") ? nilai : "/" + nilai;
+  return "";
+}
+const tanggalId = (d) => new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
 // Slider foto kegiatan: berganti otomatis tiap 5 detik, bisa dijeda, dan berhenti saat kursor atau fokus berada di atasnya.
 function pasangSlider() {
   const kotak = document.querySelector(".slider");
@@ -151,12 +170,13 @@ async function mulai() {
   pasangMenuPonsel();
   pasangCahaya();
   pasangParalaks();
-  pasangSlider();
   try {
     isiHalaman(await ambilPengaturanSitus());
   } catch (galat) {
     console.warn("Identitas sekolah memakai teks bawaan:", galat.message);
   }
+  await new Promise((r) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r) : r()));
+  if (typeof halamanMulai === "function") await halamanMulai();
 }
 
 mulai();
