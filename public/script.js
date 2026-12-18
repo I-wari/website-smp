@@ -25,7 +25,7 @@ const HEADER = `
   </div></header>`;
 
 const FOOTER = `
-  <footer class="footer" id="kontak"><div class="wadah">
+  <footer class="footer" id="kontak"><div class="ombak" data-paralaks="0.05" aria-hidden="true"></div><div class="wadah">
     <div class="grid-3">
       <div><h3 data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</h3><p data-isi="tagline"></p></div>
       <div><h3>Kontak</h3><p data-isi="alamat"></p><p data-isi="telepon"></p><p data-isi="email"></p></div>
@@ -88,16 +88,22 @@ function pasangCahaya() {
   document.addEventListener("pointerleave", () => cahaya.classList.remove("aktif"));
 }
 
-// Parallax: elemen ber-atribut data-paralaks bergeser sesuai kecepatan yang ditentukan.
+// Parallax berlapis: tiap elemen bergeser sangat pelan relatif terhadap posisinya di layar.
 function pasangParalaks() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const elemen = [...document.querySelectorAll("[data-paralaks]")];
   let menunggu = false;
   const gerak = () => {
-    elemen.forEach((el) => { el.style.transform = `translate3d(0, ${Math.round(scrollY * parseFloat(el.dataset.paralaks))}px, 0)`; });
+    elemen.forEach((el) => {
+      const p = el.parentElement.getBoundingClientRect();
+      if (p.bottom < -300 || p.top > innerHeight + 300) return;
+      const jarak = p.top + p.height / 2 - innerHeight / 2;
+      el.style.transform = `translate3d(0, ${Math.round(-jarak * parseFloat(el.dataset.paralaks))}px, 0)`;
+    });
     menunggu = false;
   };
   addEventListener("scroll", () => { if (!menunggu) { menunggu = true; requestAnimationFrame(gerak); } }, { passive: true });
+  addEventListener("resize", gerak);
   gerak();
 }
 
