@@ -1,32 +1,31 @@
-/* latar.css: latar bergambar dan parallax berlapis. Dimuat setelah style.css. */
-:root { --latar: #F4F7F4; --hijau-ombak: #154E3C; --lebar-ombak: max(100vw, 900px); }
+/* latar.css: latar hero (gambar utuh), pola halus, dan footer bergelombang. Dimuat setelah style.css. */
+:root { --latar: #F4F7F4; --hijau-ombak: #154E3C; --lebar: max(100vw, 900px); }
 html { background: var(--latar); }
 
-/* Hero: lapisan pola (atas), gelombang (bawah), dan titik emas, masing-masing bergerak dengan kecepatan berbeda */
-.hero { position: relative; overflow: hidden; isolation: isolate; padding-bottom: calc(var(--lebar-ombak) * .085 + 1rem); }
+/* Hero: gambar latar utuh, bergeser sangat pelan saat digulir (parallax) */
+.hero { position: relative; overflow: hidden; isolation: isolate; padding: 4rem 0 calc(var(--lebar) * .17); }
 .hero-latar { position: absolute; inset: -12% 0; z-index: -1; pointer-events: none; will-change: transform;
-  background: url("foto/latar-atas.jpg") right top / cover no-repeat;
-  -webkit-mask-image: linear-gradient(#000 45%, transparent 82%); mask-image: linear-gradient(#000 45%, transparent 82%); }
-.hero-ombak { position: absolute; left: 0; right: 0; bottom: -70px; height: calc(var(--lebar-ombak) * .19 + 70px); z-index: -1; pointer-events: none; will-change: transform;
-  background: url("foto/ombak.jpg") center bottom / max(100%, 900px) auto no-repeat;
-  -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+  background: url("foto/latar.jpg") 70% bottom / cover no-repeat; }
 .titik-dekor { position: absolute; z-index: -1; pointer-events: none; will-change: transform; }
 .td-1 { left: 3%; top: 14%; } .td-2 { right: 3%; top: 8%; }
 
-/* Kartu program melayang di atas gelombang hero */
-#program { position: relative; z-index: 2; margin-top: calc(var(--lebar-ombak) * -.06); }
+/* Kartu program melayang di perbatasan hero */
+#program { position: relative; z-index: 2; margin-top: calc(var(--lebar) * -.06); }
 
-/* Pola geometris transparan di belakang bagian tengah halaman */
-.pola { position: absolute; z-index: -1; width: min(720px, 90vw); aspect-ratio: 1.32; pointer-events: none; will-change: transform; }
+/* Pola geometris halus di belakang bagian tengah halaman */
+.pola { position: absolute; z-index: -1; width: min(520px, 80vw); aspect-ratio: 1.32; opacity: .3; pointer-events: none; will-change: transform; }
 .pola i { position: absolute; inset: 0; background: url("foto/pola.webp") center / contain no-repeat; }
-.pola-kanan { right: -140px; top: -30px; }
-.pola-kiri { left: -140px; top: 0; } .pola-kiri i { transform: scaleX(-1); }
+.pola-kanan { right: -120px; top: -10px; }
+.pola-kiri { left: -120px; top: 10px; } .pola-kiri i { transform: scaleX(-1); }
 
-/* Footer bergelombang */
-.footer { position: relative; overflow: hidden; background: var(--hijau-ombak); padding-top: calc(var(--lebar-ombak) * .13 + 1.5rem); }
-.footer .wadah { z-index: 1; }
-.ombak { position: absolute; inset: 0 0 auto 0; height: calc(var(--lebar-ombak) * .19); pointer-events: none; will-change: transform;
-  background: url("foto/ombak.jpg") center top / max(100%, 900px) auto no-repeat;
-  -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+/* Footer: pembatas gelombang digambar langsung, tanpa potongan gambar */
+.footer { position: relative; margin-top: 80px; background: var(--hijau-ombak); padding: 3rem 0 1.5rem; }
+.footer .wadah { position: relative; z-index: 1; }
+.ombak { position: absolute; left: 0; right: 0; top: -79px; height: 110px; z-index: 0; pointer-events: none; will-change: transform;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 110' preserveAspectRatio='none'%3E%3Cpath d='M0 82 C240 42 520 22 760 64 S1200 92 1440 56 V110 H0Z' fill='%23154E3C' fill-opacity='.45'/%3E%3Cpath d='M0 60 C200 10 420 10 700 50 S1180 100 1440 30 V110 H0Z' fill='%23154E3C'/%3E%3Cpath d='M0 60 C200 10 420 10 700 50 S1180 100 1440 30' fill='none' stroke='%23C9A24D' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 
-@media (max-width: 900px) { .titik-dekor { display: none; } .pola { opacity: .7; } }
+@media (max-width: 900px) {
+  .hero { padding: 2.5rem 0 11rem; }
+  .titik-dekor { display: none; }
+  .pola { opacity: .22; }
+}
