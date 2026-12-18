@@ -3,25 +3,25 @@
 const SUPABASE_URL = "https://ovlenkaeyoeyuuohyvjw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HcO__EvYwa2o7Mk459PZGQ_aXBmV2-u";
 
-// Menu utama. Halaman lain ditambahkan di Tahap 3.
+// Menu utama. Halaman Profil dan lainnya ditambahkan di Tahap 3.
 const MENU = [
-  ["Beranda", "index.html"], ["Profil", "#sambutan"], ["Berita", "#berita"],
-  ["Galeri", "#galeri"], ["PPDB", "#ppdb"], ["Kontak", "#kontak"],
+  ["Beranda", "index.html"], ["Program", "#program"], ["Berita", "#berita"],
+  ["PPDB", "#ppdb"], ["Kontak", "#kontak"],
 ];
+const tautan = () => MENU.map(([t, h], i) => `<a href="${h}"${i === 0 ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+
+// Logo sementara (bulan sabit, bintang, buku). Ganti dengan logo resmi sekolah.
+const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 6a13 13 0 1 0 8 22 10 10 0 1 1-8-22z" fill="#0F5A43"/><path d="M35 6l1.4 3 3.2.4-2.4 2.2.7 3.2L35 13l-2.9 1.8.7-3.2-2.4-2.2 3.2-.4z" fill="#C9A24D"/><path d="M4 32l20 4 20-4-4 10-16-4-16 4z" fill="#C9A24D"/><path d="M8 30l16 8 16-8" fill="none" stroke="#0F5A43" stroke-width="3"/></svg>`;
 
 const HEADER = `
   <div class="topbar"><div class="wadah">
     <span data-isi="alamat"></span><span data-isi="telepon"></span><span data-isi="email"></span>
   </div></div>
   <header class="header"><div class="wadah bar">
-    <a class="merek" href="index.html">
-      <span class="logo" aria-hidden="true">RU</span>
-      <span class="nama" data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</span>
-    </a>
+    <a class="merek" href="index.html">${LOGO}<span class="nama" data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</span></a>
+    <nav id="nav" class="nav" aria-label="Menu utama">${tautan()}</nav>
+    <a class="tombol tombol-hijau" href="#ppdb">Daftar PPDB</a>
     <button class="menu-tombol" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" class="nav" aria-label="Menu utama">
-      ${MENU.map(([teks, tujuan]) => `<a href="${tujuan}">${teks}</a>`).join("")}
-    </nav>
   </div></header>`;
 
 const FOOTER = `
@@ -29,12 +29,11 @@ const FOOTER = `
     <div class="grid-3">
       <div><h3 data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</h3><p data-isi="tagline"></p></div>
       <div><h3>Kontak</h3><p data-isi="alamat"></p><p data-isi="telepon"></p><p data-isi="email"></p></div>
-      <div><h3>Tautan</h3><ul>${MENU.map(([teks, tujuan]) => `<li><a href="${tujuan}">${teks}</a></li>`).join("")}</ul></div>
+      <div><h3>Tautan</h3><nav aria-label="Tautan footer">${MENU.map(([t, h]) => `<p><a href="${h}">${t}</a></p>`).join("")}</nav></div>
     </div>
     <p class="hak">© <span id="tahun"></span> <span data-isi="nama_sekolah"></span></p>
   </div></footer>`;
 
-// Mengambil identitas sekolah (satu baris) dari Supabase.
 async function ambilPengaturanSitus() {
   const respons = await fetch(`${SUPABASE_URL}/rest/v1/pengaturan_situs?select=*&id=eq.1`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" },
@@ -56,13 +55,38 @@ function isiHalaman(data) {
 function pasangMenuPonsel() {
   const tombol = document.querySelector(".menu-tombol");
   const nav = document.getElementById("nav");
-  tombol.addEventListener("click", () => {
-    const buka = nav.classList.toggle("buka");
-    tombol.setAttribute("aria-expanded", String(buka));
-  });
-  nav.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") { nav.classList.remove("buka"); tombol.setAttribute("aria-expanded", "false"); }
-  });
+  const atur = (buka) => { nav.classList.toggle("buka", buka); tombol.setAttribute("aria-expanded", String(buka)); };
+  tombol.addEventListener("click", () => atur(!nav.classList.contains("buka")));
+  nav.addEventListener("click", (e) => { if (e.target.tagName === "A") atur(false); });
+}
+
+// Cahaya emas pengikut kursor (hanya perangkat dengan mouse, dan bukan mode kurangi gerak).
+function pasangCahaya() {
+  const kursor = matchMedia("(hover: hover)").matches;
+  if (!kursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cahaya = document.querySelector(".cahaya");
+  let x = 0, y = 0, menunggu = false;
+  addEventListener("pointermove", (e) => {
+    x = e.clientX; y = e.clientY;
+    cahaya.classList.add("aktif");
+    if (menunggu) return;
+    menunggu = true;
+    requestAnimationFrame(() => { cahaya.style.transform = `translate(${x}px, ${y}px)`; menunggu = false; });
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => cahaya.classList.remove("aktif"));
+}
+
+// Parallax: elemen ber-atribut data-paralaks bergeser sesuai kecepatan yang ditentukan.
+function pasangParalaks() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const elemen = [...document.querySelectorAll("[data-paralaks]")];
+  let menunggu = false;
+  const gerak = () => {
+    elemen.forEach((el) => { el.style.transform = `translate3d(0, ${Math.round(scrollY * parseFloat(el.dataset.paralaks))}px, 0)`; });
+    menunggu = false;
+  };
+  addEventListener("scroll", () => { if (!menunggu) { menunggu = true; requestAnimationFrame(gerak); } }, { passive: true });
+  gerak();
 }
 
 async function mulai() {
@@ -70,10 +94,11 @@ async function mulai() {
   document.getElementById("slot-footer").innerHTML = FOOTER;
   document.getElementById("tahun").textContent = new Date().getFullYear();
   pasangMenuPonsel();
+  pasangCahaya();
+  pasangParalaks();
   try {
     isiHalaman(await ambilPengaturanSitus());
   } catch (galat) {
-    // Teks bawaan di HTML tetap tampil bila database tidak terjangkau.
     console.warn("Identitas sekolah memakai teks bawaan:", galat.message);
   }
 }
