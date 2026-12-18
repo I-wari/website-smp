@@ -5,7 +5,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HcO__EvYwa2o7Mk459PZGQ_aXBmV2-u
 
 // Menu utama. Halaman Profil dan lainnya ditambahkan di Tahap 3.
 const MENU = [
-  ["Beranda", "index.html"], ["Program", "#program"], ["Berita", "#berita"],
+  ["Beranda", "index.html"], ["Program", "#program"], ["Kegiatan", "#kegiatan"],
   ["PPDB", "#ppdb"], ["Kontak", "#kontak"],
 ];
 const tautan = () => MENU.map(([t, h], i) => `<a href="${h}"${i === 0 ? ' aria-current="page"' : ""}>${t}</a>`).join("");
@@ -20,7 +20,7 @@ const HEADER = `
   <header class="header"><div class="wadah bar">
     <a class="merek" href="index.html">${LOGO}<span class="nama" data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</span></a>
     <nav id="nav" class="nav" aria-label="Menu utama">${tautan()}</nav>
-    <a class="tombol tombol-hijau" href="#ppdb">Daftar PPDB</a>
+    <a class="tombol tombol-hijau" href="#ppdb" data-tautan="ppdb">Daftar PPDB</a>
     <button class="menu-tombol" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div></header>`;
 
@@ -50,6 +50,18 @@ function isiHalaman(data) {
     if (data[el.dataset.isi]) el.textContent = data[el.dataset.isi];
   });
   if (data.nama_sekolah) document.title = data.nama_sekolah;
+  aturTautanPpdb(data.tautan_ppdb);
+}
+
+// Tautan pendaftaran PPDB diatur dari database. Hanya http/https yang diterima.
+function aturTautanPpdb(nilai) {
+  try {
+    const u = new URL(nilai);
+    if (!["http:", "https:"].includes(u.protocol)) return;
+    document.querySelectorAll('[data-tautan="ppdb"]').forEach((a) => {
+      a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+    });
+  } catch { /* kosong atau tidak valid: tombol tetap menuju bagian PPDB */ }
 }
 
 function pasangMenuPonsel() {
@@ -89,6 +101,43 @@ function pasangParalaks() {
   gerak();
 }
 
+// Slider foto kegiatan: berganti otomatis tiap 5 detik, bisa dijeda, dan berhenti saat kursor atau fokus berada di atasnya.
+function pasangSlider() {
+  const kotak = document.querySelector(".slider");
+  if (!kotak) return;
+  const slide = [...kotak.querySelectorAll(".slide")];
+  const titik = kotak.querySelector(".titik");
+  const tombolJeda = kotak.querySelector(".sl-jeda");
+  const kurangiGerak = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0, timer = null, tahan = false, dijeda = kurangiGerak;
+  titik.innerHTML = slide.map((_, n) => `<button type="button" aria-label="Foto ${n + 1}"></button>`).join("");
+  const tombolTitik = [...titik.children];
+  const tampil = (n) => {
+    i = (n + slide.length) % slide.length;
+    slide.forEach((el, k) => el.classList.toggle("aktif", k === i));
+    tombolTitik.forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
+  };
+  const putar = () => {
+    clearInterval(timer);
+    if (!dijeda) timer = setInterval(() => { if (!tahan && !document.hidden) tampil(i + 1); }, 5000);
+  };
+  const aturJeda = (nilai) => { dijeda = nilai; tombolJeda.textContent = nilai ? "Putar" : "Jeda"; putar(); };
+  kotak.querySelector(".sl-prev").addEventListener("click", () => { tampil(i - 1); putar(); });
+  kotak.querySelector(".sl-next").addEventListener("click", () => { tampil(i + 1); putar(); });
+  tombolTitik.forEach((b, k) => b.addEventListener("click", () => { tampil(k); putar(); }));
+  tombolJeda.addEventListener("click", () => aturJeda(!dijeda));
+  ["pointerenter", "focusin"].forEach((e) => kotak.addEventListener(e, () => { tahan = true; }));
+  ["pointerleave", "focusout"].forEach((e) => kotak.addEventListener(e, () => { tahan = false; }));
+  let awal = 0;
+  kotak.addEventListener("touchstart", (e) => { awal = e.touches[0].clientX; }, { passive: true });
+  kotak.addEventListener("touchend", (e) => {
+    const selisih = e.changedTouches[0].clientX - awal;
+    if (Math.abs(selisih) > 40) { tampil(i + (selisih < 0 ? 1 : -1)); putar(); }
+  }, { passive: true });
+  tampil(0);
+  aturJeda(dijeda);
+}
+
 async function mulai() {
   document.getElementById("slot-header").innerHTML = HEADER;
   document.getElementById("slot-footer").innerHTML = FOOTER;
@@ -96,6 +145,7 @@ async function mulai() {
   pasangMenuPonsel();
   pasangCahaya();
   pasangParalaks();
+  pasangSlider();
   try {
     isiHalaman(await ambilPengaturanSitus());
   } catch (galat) {
