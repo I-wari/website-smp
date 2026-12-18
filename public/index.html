@@ -3,51 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Website Sekolah</title>
-  <meta name="description" content="Website resmi sekolah.">
+  <title>SMP Rahmatul Ummah Zafira Qudsia</title>
+  <meta name="description" content="Website resmi SMP Rahmatul Ummah Zafira Qudsia: profil sekolah, berita, galeri, dan informasi PPDB.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <div class="topbar">
-    <div class="wadah">
-      <span data-isi="alamat"></span>
-      <span data-isi="telepon"></span>
-      <span data-isi="email"></span>
-    </div>
-  </div>
-
-  <header class="header">
-    <div class="wadah">
-      <a class="merek" href="index.html" data-isi="nama_sekolah">Memuat…</a>
-    </div>
-  </header>
+  <div id="slot-header"></div>
 
   <main>
+    <!-- Isi di bawah ini masih DATA CONTOH. Akan terhubung ke database di Tahap 3. -->
     <section class="hero">
-      <div class="wadah">
-        <h1 data-isi="nama_sekolah">Memuat…</h1>
-        <p class="tagline" data-isi="tagline"></p>
+      <div class="wadah hero-isi">
+        <div>
+          <h1 data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</h1>
+          <p class="tagline" data-isi="tagline">Tagline sekolah</p>
+          <div class="aksi">
+            <a class="tombol tombol-emas" href="#ppdb">Info PPDB</a>
+            <a class="tombol tombol-garis" href="#sambutan">Kenali sekolah kami</a>
+          </div>
+        </div>
+        <div class="foto-hero" role="img" aria-label="Tempat foto sekolah"><span>Foto sekolah</span></div>
       </div>
     </section>
 
-    <section class="wadah bagian">
-      <div class="status" id="status" data-state="memuat">
-        <h2>Koneksi ke database</h2>
-        <p id="status-teks">Sedang memeriksa koneksi…</p>
+    <section class="bagian" id="sambutan">
+      <div class="wadah dua-kolom">
+        <div class="foto-kepsek" role="img" aria-label="Tempat foto kepala sekolah"><span>Foto kepala sekolah</span></div>
+        <div>
+          <h2>Sambutan kepala sekolah</h2>
+          <p>Selamat datang di website resmi kami. Di sini Anda dapat mengenal sekolah, mengikuti kabar terbaru, dan mendaftar sebagai peserta didik baru.</p>
+          <p>Kami berkomitmen menghadirkan pembelajaran yang bermutu, berakhlak, dan menyenangkan bagi setiap siswa.</p>
+          <p class="nama-kepsek">Nama Kepala Sekolah, S.Pd.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="statistik">
+      <div class="wadah grid-4">
+        <div><strong>320</strong><span>Siswa</span></div>
+        <div><strong>28</strong><span>Guru dan tenaga kependidikan</span></div>
+        <div><strong>12</strong><span>Rombongan belajar</span></div>
+        <div><strong>8</strong><span>Ekstrakurikuler</span></div>
+      </div>
+    </section>
+
+    <section class="bagian">
+      <div class="wadah">
+        <h2>Program unggulan</h2>
+        <div class="grid-3">
+          <article class="kartu"><h3>Tahfiz dan akhlak</h3><p>Pembiasaan ibadah dan hafalan yang terarah setiap hari.</p></article>
+          <article class="kartu"><h3>Literasi dan sains</h3><p>Pembelajaran berbasis proyek untuk melatih berpikir kritis.</p></article>
+          <article class="kartu"><h3>Bakat dan prestasi</h3><p>Pembinaan olahraga, seni, dan lomba akademik.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bagian abu" id="berita">
+      <div class="wadah">
+        <h2>Berita terbaru</h2>
+        <div class="grid-3">
+          <article class="kartu"><time>10 Desember 2026</time><h3>Contoh judul berita sekolah pertama</h3><p>Ringkasan singkat berita akan tampil di sini.</p></article>
+          <article class="kartu"><time>5 Desember 2026</time><h3>Contoh judul berita sekolah kedua</h3><p>Ringkasan singkat berita akan tampil di sini.</p></article>
+          <article class="kartu"><time>28 November 2026</time><h3>Contoh judul berita sekolah ketiga</h3><p>Ringkasan singkat berita akan tampil di sini.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bagian">
+      <div class="wadah dua-kolom">
+        <div>
+          <h2>Pengumuman</h2>
+          <ul class="daftar">
+            <li><time>15 Desember 2026</time>Contoh pengumuman jadwal penilaian akhir semester</li>
+            <li><time>12 Desember 2026</time>Contoh pengumuman pembagian rapor</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Agenda kegiatan</h2>
+          <ul class="daftar">
+            <li><time>20 Desember 2026</time>Contoh agenda penutupan semester</li>
+            <li><time>4 Januari 2027</time>Contoh agenda awal semester genap</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="bagian abu" id="galeri">
+      <div class="wadah">
+        <h2>Galeri kegiatan</h2>
+        <div class="grid-4 galeri">
+          <div class="foto"><span>Kegiatan 1</span></div>
+          <div class="foto"><span>Kegiatan 2</span></div>
+          <div class="foto"><span>Kegiatan 3</span></div>
+          <div class="foto"><span>Kegiatan 4</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ppdb" id="ppdb">
+      <div class="wadah ppdb-isi">
+        <div>
+          <h2>Penerimaan peserta didik baru</h2>
+          <p>Informasi jadwal, persyaratan, dan alur pendaftaran akan tersedia di sini.</p>
+        </div>
+        <a class="tombol tombol-emas" href="#ppdb">Lihat informasi PPDB</a>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wadah">
-      <p>© <span id="tahun"></span> <span data-isi="nama_sekolah"></span></p>
-    </div>
-  </footer>
-
+  <div id="slot-footer"></div>
   <script src="script.js"></script>
 </body>
 </html>
