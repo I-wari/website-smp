@@ -26,3 +26,23 @@ a.kartu-foto { display: block; text-decoration: none; color: inherit; }
 .terkait { margin-top: 3rem; }
 .terkait h2 { font-size: 1.3rem; }
 .terkait .grid-3 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+/* ===== Halaman informasi (Profil, Akademik, Kesiswaan) ===== */
+.bagian-teks { max-width: 780px; margin-bottom: 2.5rem; }
+.bagian-teks h2 { font-size: 1.5rem; margin-bottom: .8rem; }
+.bagian-teks p, .bagian-teks li { max-width: none; }
+.bagian-teks ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.blok-judul { margin: 3rem 0 1.2rem; font-size: 1.5rem; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.25rem; margin-bottom: 1rem; }
+.orang { padding: 1.4rem 1.1rem; text-align: center; }
+.orang .foto-orang, .orang .inisial { display: block; width: 96px; height: 96px; margin: 0 auto .8rem; border-radius: 50%; object-fit: cover; }
+.orang .inisial { display: grid; place-items: center; background: #E3F0E9; color: var(--hijau); font: 700 1.5rem "Source Serif 4", Georgia, serif; }
+.orang h3 { margin: 0 0 .2rem; }
+.orang p { margin: 0; font-size: .9rem; color: #4A5B70; }
+.info-kartu { padding: 1.25rem 1.4rem; overflow: hidden; }
+.info-kartu img { display: block; width: calc(100% + 2.8rem); height: 150px; margin: -1.25rem -1.4rem 1rem; object-fit: cover; }
+.info-kartu p { margin: 0 0 .3rem; font-size: .95rem; }
+.meta-kecil { font-size: .9rem; color: #4A5B70; margin: .2rem 0 0; }
+.daftar .label { display: block; font-size: .82rem; font-weight: 500; color: var(--zamrud); }
+.daftar a { font-weight: 500; color: var(--hijau); }
+@media (max-width: 1100px) { .nav a { padding: .5rem .6rem; font-size: .9rem; } }
