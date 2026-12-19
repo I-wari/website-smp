@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galeri | SMP Rahmatul Ummah Zafira Qudsia</title>
+  <meta name="description" content="Dokumentasi foto dan video kegiatan SMP Rahmatul Ummah Zafira Qudsia.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="latar.css">
+  <link rel="stylesheet" href="halaman.css">
+</head>
+<body>
+  <div class="cahaya" aria-hidden="true"></div>
+  <div class="halaman">
+    <div id="slot-header"></div>
+    <main>
+      <div class="wadah" id="isi-galeri">
+        <div class="judul-halaman">
+          <h1>Galeri Kegiatan</h1>
+          <p>Dokumentasi foto dan video kegiatan sekolah.</p>
+        </div>
+        <div class="filter"><div class="kategori-baris" id="kategori" role="group" aria-label="Filter kategori"></div></div>
+        <div class="grid-3" id="daftar"></div>
+        <p class="status-daftar" id="status-daftar" role="status">Memuat…</p>
+      </div>
+      <section class="wadah artikel galeri-detail" id="detail" hidden></section>
+    </main>
+    <div id="slot-footer"></div>
+  </div>
+  <dialog class="lightbox" id="lightbox" aria-label="Penampil foto dan video">
+    <button class="lb-tombol lb-tutup" id="lb-tutup" type="button" aria-label="Tutup">&times;</button>
+    <button class="lb-tombol lb-prev" id="lb-prev" type="button" aria-label="Sebelumnya">&lsaquo;</button>
+    <button class="lb-tombol lb-next" id="lb-next" type="button" aria-label="Berikutnya">&rsaquo;</button>
+    <div class="lb-isi" id="lb-isi"></div>
+    <p class="lb-teks" id="lb-teks"></p>
+  </dialog>
+  <script src="script.js"></script>
+  <script src="galeri.js"></script>
+</body>
+</html>
