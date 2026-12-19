@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main class="login" id="layar-login" hidden>
+    <form class="kartu-login" id="form-login">
+      <h1>Masuk Admin</h1>
+      <p class="sub">Khusus petugas sekolah.</p>
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
+      <button class="tombol" type="submit">Masuk</button>
+      <p class="status" id="status-login" role="status"></p>
+    </form>
+  </main>
+
+  <div class="dasbor" id="layar-dashboard" hidden>
+    <aside class="samping">
+      <p class="merek">Dashboard Admin</p>
+      <nav aria-label="Menu admin">
+        <button type="button" data-panel="ringkasan" aria-current="true">Ringkasan</button>
+        <button type="button" data-panel="pengaturan" aria-current="false">Pengaturan situs</button>
+        <span class="segera">Berita<small>Segera</small></span>
+        <span class="segera">Pengumuman dan agenda<small>Segera</small></span>
+        <span class="segera">Galeri<small>Segera</small></span>
+        <span class="segera">Profil, akademik, kesiswaan<small>Segera</small></span>
+        <span class="segera">Pesan masuk<small>Segera</small></span>
+      </nav>
+    </aside>
+    <div class="utama">
+      <header class="bilah">
+        <a href="/" target="_blank" rel="noopener">Lihat website</a>
+        <span id="email-pengguna"></span>
+        <button type="button" class="tombol tombol-garis" id="keluar">Keluar</button>
+      </header>
+
+      <section class="panel" id="panel-ringkasan">
+        <h1>Selamat datang</h1>
+        <p>Anda masuk sebagai admin. Gunakan menu di samping untuk mengelola website.</p>
+        <p>Saat ini yang tersedia adalah <strong>Pengaturan situs</strong>: identitas sekolah, kontak, WhatsApp, koordinat peta, dan tautan pendaftaran PPDB. Menu lainnya menyusul pada bagian berikutnya.</p>
+      </section>
+
+      <section class="panel" id="panel-pengaturan" hidden>
+        <h1>Pengaturan situs</h1>
+        <form class="form-admin" id="form-pengaturan">
+          <label class="penuh">Nama sekolah<input name="nama_sekolah" required maxlength="150"></label>
+          <label class="penuh">Tagline<input name="tagline" maxlength="200"></label>
+          <label class="penuh">Alamat<input name="alamat" maxlength="250"></label>
+          <label>Telepon<input name="telepon" maxlength="40"></label>
+          <label>Email sekolah<input name="email" type="email" maxlength="254"></label>
+          <label>WhatsApp<input name="whatsapp" inputmode="numeric" maxlength="15" placeholder="6285xxxxxxxxx"><small>Hanya angka, diawali kode negara (62).</small></label>
+          <label>Tautan pendaftaran PPDB<input name="tautan_ppdb" type="url" maxlength="500" placeholder="https://"><small>Dipakai oleh semua tombol "Daftar PPDB".</small></label>
+          <label>Lintang<input name="lintang" inputmode="decimal" placeholder="-5.123456"></label>
+          <label>Bujur<input name="bujur" inputmode="decimal" placeholder="105.123456"></label>
+          <div class="penuh"><button class="tombol" type="submit">Simpan perubahan</button></div>
+          <p class="status penuh" id="status-pengaturan" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js" integrity="sha384-Uy/vlYNz38APscT/JdV5Gcyg/lw+9yuqwdWACxs2JfaHBw0fU9vx+utrcidrbO1P" crossorigin="anonymous"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
