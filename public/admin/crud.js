@@ -3,7 +3,7 @@ const STATUS = [["draft", "Draf (belum tampil)"], ["terbit", "Terbit (tampil di 
 const wajibJudul = { n: "judul", l: "Judul", t: "teks", wajib: true, maks: 200 };
 const MODUL = {
   berita: {
-    judul: "Berita", tabel: "berita", urut: ["diterbitkan_pada", false], folder: "berita",
+    judul: "Berita", tabel: "berita", urut: ["dibuat_pada", false], folder: "berita",
     kolom: [["judul", "Judul"], ["status", "Status"], ["diterbitkan_pada", "Terbit", "waktu"]],
     bidang: [
       wajibJudul,
@@ -82,7 +82,7 @@ function bidangFoto(b, nilai) {
   });
   hapus.addEventListener("click", () => { simpan.value = ""; segarkan(); });
   segarkan();
-  kotak.append(buat("span", "", b.l), gambar, pilih, hapus, info);
+  kotak.append(buat("span", "", b.l), simpan, gambar, pilih, hapus, info);
   return kotak;
 }
 
@@ -122,17 +122,31 @@ function ambilNilai(f) {
   return { nilai: v, salah: modul.periksa ? modul.periksa(v) : "" };
 }
 
+const pesanGalat = (e) => [e.message, e.details, e.hint, e.code ? `(kode ${e.code})` : ""].filter(Boolean).join(" ");
+const tulis = (el, teks, baik) => {
+  el.textContent = teks; el.style.color = !teks ? "" : baik ? "#0F5A43" : "#B3402F"; el.style.fontWeight = "600";
+  if (teks && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" });
+};
+
 async function simpanForm(f, baris) {
   const st = f.querySelector(".status-form"), tombol = f.querySelector("button[type=submit]");
-  const { nilai, salah } = ambilNilai(f);
-  if (salah) { st.textContent = salah; return; }
-  tombol.disabled = true; st.textContent = "Menyimpan…";
-  const q = baris ? db.from(modul.tabel).update(nilai).eq("id", baris.id) : db.from(modul.tabel).insert(nilai);
-  const { data, error } = await q.select();
-  tombol.disabled = false;
-  if (error) { st.textContent = error.code === "23505" ? "Alamat halaman sudah dipakai. Ubah judul atau alamatnya." : "Gagal menyimpan: " + error.message; return; }
-  if (!data || !data.length) { st.textContent = "Perubahan tidak tersimpan. Pastikan akun Anda memiliki hak admin."; return; }
-  await tampilDaftar("Tersimpan.");
+  try {
+    const { nilai, salah } = ambilNilai(f);
+    if (salah) { tulis(st, salah); return; }
+    tombol.disabled = true; tulis(st, "Menyimpan…", true);
+    const q = baris ? db.from(modul.tabel).update(nilai).eq("id", baris.id) : db.from(modul.tabel).insert(nilai);
+    const { data, error } = await q.select();
+    if (error) {
+      console.error("Simpan gagal:", error);
+      tulis(st, error.code === "23505" ? "Alamat halaman sudah dipakai. Ubah judul atau alamatnya." : "Gagal menyimpan: " + pesanGalat(error));
+      return;
+    }
+    if (!data || !data.length) { tulis(st, "Server tidak mengembalikan data. Kemungkinan hak akses ditolak (RLS). Kirim pesan ini ke pengembang."); return; }
+    await tampilDaftar("Tersimpan.");
+  } catch (e) {
+    console.error(e);
+    tulis(st, "Terjadi galat di halaman: " + ((e && e.message) || e));
+  } finally { tombol.disabled = false; }
 }
 
 function tampilForm(baris) {
@@ -145,6 +159,7 @@ function tampilForm(baris) {
   baru.append(simpan, batal);
   f.append(baru, buat("p", "status status-form penuh"));
   f.addEventListener("submit", (e) => { e.preventDefault(); simpanForm(f, baris); });
+  f.addEventListener("invalid", (e) => { const st = f.querySelector(".status-form"); if (st) tulis(st, "Isian belum lengkap atau salah: " + e.target.validationMessage); }, true);
 }
 
 async function hapusBaris(r) {
