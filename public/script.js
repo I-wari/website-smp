@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://ovlenkaeyoeyuuohyvjw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HcO__EvYwa2o7Mk459PZGQ_aXBmV2-u";
 
 // Menu utama. Halaman Profil dan lainnya ditambahkan di Tahap 3.
-const MENU = [["Beranda", "/"], ["Profil", "/profil"], ["Akademik", "/akademik"], ["Kesiswaan", "/kesiswaan"], ["Berita", "/berita"], ["PPDB", "/#ppdb"], ["Kontak", "#kontak"]];
+const MENU = [["Beranda", "/"], ["Profil", "/profil"], ["Akademik", "/akademik"], ["Kesiswaan", "/kesiswaan"], ["Berita", "/berita"], ["Galeri", "/galeri"], ["Kontak", "/kontak"]];
 const sekarang = location.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
 const tautan = () => MENU.map(([t, h]) => `<a href="${h}"${h === sekarang || (h === "/" && sekarang === "/index") ? ' aria-current="page"' : ""}>${t}</a>`).join("");
 
