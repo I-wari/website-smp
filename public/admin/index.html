@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/admin/crud.css">
 </head>
 <body>
   <main class="login" id="layar-login" hidden>
@@ -28,8 +29,10 @@
       <nav aria-label="Menu admin">
         <button type="button" data-panel="ringkasan" aria-current="true">Ringkasan</button>
         <button type="button" data-panel="pengaturan" aria-current="false">Pengaturan situs</button>
-        <span class="segera">Berita<small>Segera</small></span>
-        <span class="segera">Pengumuman dan agenda<small>Segera</small></span>
+        <button type="button" data-crud="berita" aria-current="false">Berita</button>
+        <button type="button" data-crud="kategori" aria-current="false">Kategori berita</button>
+        <button type="button" data-crud="pengumuman" aria-current="false">Pengumuman</button>
+        <button type="button" data-crud="agenda" aria-current="false">Agenda</button>
         <span class="segera">Galeri<small>Segera</small></span>
         <span class="segera">Profil, akademik, kesiswaan<small>Segera</small></span>
         <span class="segera">Pesan masuk<small>Segera</small></span>
@@ -45,7 +48,7 @@
       <section class="panel" id="panel-ringkasan">
         <h1>Selamat datang</h1>
         <p>Anda masuk sebagai admin. Gunakan menu di samping untuk mengelola website.</p>
-        <p>Saat ini yang tersedia adalah <strong>Pengaturan situs</strong>: identitas sekolah, kontak, WhatsApp, koordinat peta, dan tautan pendaftaran PPDB. Menu lainnya menyusul pada bagian berikutnya.</p>
+        <p>Yang tersedia saat ini: <strong>Pengaturan situs</strong>, <strong>Berita</strong> (dengan foto), <strong>Kategori berita</strong>, <strong>Pengumuman</strong>, dan <strong>Agenda</strong>. Menu lainnya menyusul pada bagian berikutnya.</p>
       </section>
 
       <section class="panel" id="panel-pengaturan" hidden>
@@ -64,10 +67,13 @@
           <p class="status penuh" id="status-pengaturan" role="status"></p>
         </form>
       </section>
+
+      <section class="panel" id="panel-crud" hidden><div id="crud-isi"></div></section>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js" integrity="sha384-Uy/vlYNz38APscT/JdV5Gcyg/lw+9yuqwdWACxs2JfaHBw0fU9vx+utrcidrbO1P" crossorigin="anonymous"></script>
   <script src="/admin/admin.js"></script>
+  <script src="/admin/crud.js"></script>
 </body>
 </html>
