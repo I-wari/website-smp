@@ -222,6 +222,10 @@ async function tampilDaftar(pesan = "") {
     ubah.type = hapus.type = "button";
     ubah.addEventListener("click", () => tampilForm(r));
     hapus.addEventListener("click", () => hapusBaris(r));
+    (modul.ekstra || []).forEach((x) => {
+      const b = buat("button", "tombol tombol-garis tombol-kecil", x.label); b.type = "button";
+      b.addEventListener("click", () => x.jalankan(r)); aksi.append(b);
+    });
     aksi.append(ubah, hapus); tr.append(aksi); tabel.append(tr);
   });
   const gulir = buat("div", "gulir"); gulir.append(tabel); wadah.append(gulir);
