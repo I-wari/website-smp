@@ -128,24 +128,40 @@ const tulis = (el, teks, baik) => {
   if (teks && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" });
 };
 
+// Catatan teknis di layar: mencatat tiap langkah penyimpanan agar penyebab gagal simpan mudah dilacak.
+const LOG = [];
+const catat = (t) => {
+  LOG.push(new Date().toLocaleTimeString("id-ID") + "  " + t);
+  const p = document.getElementById("catatan-teknis");
+  if (p) p.textContent = LOG.slice(-30).join("\n");
+};
+window.addEventListener("error", (e) => catat("GALAT SKRIP: " + e.message));
+window.addEventListener("unhandledrejection", (e) => catat("GALAT ASINKRON: " + ((e.reason && e.reason.message) || e.reason)));
+const denganBatas = (p, ms) => Promise.race([p, new Promise((_, tolak) => setTimeout(() => tolak(new Error(`Tidak ada respons dari server dalam ${ms / 1000} detik`)), ms))]);
+
 async function simpanForm(f, baris) {
-  const st = f.querySelector(".status-form"), tombol = f.querySelector("button[type=submit]");
+  const st = f.querySelector(".status-form"), tombol = f.querySelector("button.simpan");
   try {
     const { nilai, salah } = ambilNilai(f);
-    if (salah) { tulis(st, salah); return; }
+    if (salah) { catat("Validasi: " + salah); tulis(st, salah); return; }
     tombol.disabled = true; tulis(st, "Menyimpan…", true);
+    const { data: sesi } = await denganBatas(db.auth.getSession(), 10000);
+    catat("Sesi login: " + (sesi.session ? "aktif" : "TIDAK ADA"));
+    if (!sesi.session) { tulis(st, "Sesi login berakhir. Klik Keluar lalu masuk kembali."); return; }
+    catat(`Mengirim ${baris ? "UPDATE" : "INSERT"} ke tabel ${modul.tabel}: ` + JSON.stringify({ judul: nilai.judul || nilai.nama, status: nilai.status, foto: !!nilai.foto_utama }));
     const q = baris ? db.from(modul.tabel).update(nilai).eq("id", baris.id) : db.from(modul.tabel).insert(nilai);
-    const { data, error } = await q.select();
+    const { data, error } = await denganBatas(q.select(), 20000);
     if (error) {
-      console.error("Simpan gagal:", error);
+      catat("Respon galat: " + JSON.stringify(error));
       tulis(st, error.code === "23505" ? "Alamat halaman sudah dipakai. Ubah judul atau alamatnya." : "Gagal menyimpan: " + pesanGalat(error));
       return;
     }
-    if (!data || !data.length) { tulis(st, "Server tidak mengembalikan data. Kemungkinan hak akses ditolak (RLS). Kirim pesan ini ke pengembang."); return; }
+    catat("Respon sukses: " + (data ? data.length : 0) + " baris");
+    if (!data || !data.length) { tulis(st, "Server tidak mengembalikan data. Kemungkinan hak akses ditolak (RLS). Kirim catatan teknis ini ke pengembang."); return; }
     await tampilDaftar("Tersimpan.");
   } catch (e) {
-    console.error(e);
-    tulis(st, "Terjadi galat di halaman: " + ((e && e.message) || e));
+    catat("GALAT: " + ((e && e.message) || e));
+    tulis(st, "Terjadi galat: " + ((e && e.message) || e));
   } finally { tombol.disabled = false; }
 }
 
@@ -153,13 +169,26 @@ function tampilForm(baris) {
   const wadah = $("crud-isi"), f = buat("form", "form-admin");
   wadah.replaceChildren(buat("h1", "", (baris ? "Ubah " : "Tambah ") + modul.judul.toLowerCase()), f);
   modul.bidang.forEach((b) => f.append(buatBidang(b, baris)));
-  const baru = buat("div", "penuh baris-tombol"), simpan = buat("button", "tombol", "Simpan"), batal = buat("button", "tombol tombol-garis", "Batal");
-  simpan.type = "submit"; batal.type = "button";
+  const baru = buat("div", "penuh baris-tombol"), simpan = buat("button", "tombol simpan", "Simpan"), batal = buat("button", "tombol tombol-garis", "Batal");
+  simpan.type = "button"; batal.type = "button";
   batal.addEventListener("click", () => tampilDaftar());
   baru.append(simpan, batal);
   f.append(baru, buat("p", "status status-form penuh"));
-  f.addEventListener("submit", (e) => { e.preventDefault(); simpanForm(f, baris); });
-  f.addEventListener("invalid", (e) => { const st = f.querySelector(".status-form"); if (st) tulis(st, "Isian belum lengkap atau salah: " + e.target.validationMessage); }, true);
+  f.addEventListener("submit", (e) => e.preventDefault());
+  f.addEventListener("invalid", (e) => {
+    catat("Isian tidak valid: " + (e.target.name || "?") + " (" + e.target.validationMessage + ")");
+    const st = f.querySelector(".status-form"); if (st) tulis(st, "Isian belum lengkap atau salah: " + e.target.validationMessage);
+  }, true);
+  simpan.addEventListener("click", () => {
+    catat("Tombol Simpan diklik");
+    if (!f.reportValidity()) return;
+    simpanForm(f, baris);
+  });
+  const rinci = buat("details", "teknis"), ringkas = buat("summary", "", "Catatan teknis (kirim ke pengembang bila gagal menyimpan)"), log = buat("pre");
+  log.id = "catatan-teknis"; log.style.cssText = "white-space:pre-wrap;background:#0B2E24;color:#D7F0E3;padding:.8rem;border-radius:10px;font-size:.8rem;margin:.5rem 0 0";
+  rinci.open = true; rinci.style.marginTop = "1rem"; rinci.append(ringkas, log);
+  wadah.append(rinci);
+  catat("Formulir dibuka (pengelola v4B.2, tabel " + modul.tabel + ")");
 }
 
 async function hapusBaris(r) {
