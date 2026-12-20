@@ -92,13 +92,13 @@ function buatBidang(b, baris) {
   const lab = buat("label", b.t === "centang" ? "centang penuh" : b.s ? "" : "penuh");
   let e;
   if (b.t === "area") { e = buat("textarea"); e.rows = b.baris || 4; }
-  else if (b.t === "status") { e = buat("select"); STATUS.forEach(([v, t]) => { const o = buat("option", "", t); o.value = v; e.append(o); }); }
+  else if (b.t === "status") { e = buat("select"); (b.opsi || STATUS).forEach(([v, t]) => { const o = buat("option", "", t); o.value = v; e.append(o); }); }
   else if (b.t === "pilihan") { e = buat("select"); const o = buat("option", "", "(tanpa kategori)"); o.value = ""; e.append(o); isiPilihan(e, b, nilai); }
-  else { e = buat("input"); e.type = b.t === "centang" ? "checkbox" : b.t === "tanggal" ? "date" : b.t === "waktu" ? "datetime-local" : "text"; }
+  else { e = buat("input"); e.type = b.t === "centang" ? "checkbox" : b.t === "tanggal" ? "date" : b.t === "angka" ? "number" : b.t === "waktu" ? "datetime-local" : "text"; }
   e.name = b.n; if (b.maks) e.maxLength = b.maks; if (b.wajib) e.required = true;
   if (b.t === "centang") e.checked = !!nilai;
   else if (b.t === "waktu") e.value = keInputWaktu(nilai);
-  else if (b.t === "status") e.value = nilai || "draft";
+  else if (b.t === "status") e.value = nilai || (b.opsi ? b.opsi[0][0] : "draft");
   else if (b.t !== "pilihan") e.value = nilai ?? (b.t === "tanggal" && b.wajib ? hariIni : "");
   if (b.t === "centang") lab.append(e, document.createTextNode(" " + b.l)); else lab.append(b.l, e);
   return lab;
@@ -110,6 +110,7 @@ function ambilNilai(f) {
     const e = f.elements[b.n];
     let x = b.t === "centang" ? e.checked : e.value.trim() || null;
     if (b.t === "waktu" && x) x = new Date(x).toISOString();
+    if (b.t === "angka") x = x ? Number(x) : (b.nol ? 0 : null);
     if (b.t === "pilihan" && x) x = Number(x);
     v[b.n] = x;
   }
@@ -203,7 +204,7 @@ async function tampilDaftar(pesan = "") {
   wadah.replaceChildren(buat("h1", "", modul.judul), atas);
   tambah.type = "button"; tambah.addEventListener("click", () => tampilForm(null));
   atas.append(tambah, buat("span", "status", pesan));
-  const { data, error } = await db.from(modul.tabel).select("*").order(modul.urut[0], { ascending: modul.urut[1], nullsFirst: false }).limit(300);
+  const { data, error } = await db.from(modul.tabel).select("*").order(modul.urut[0], { ascending: modul.urut[1], nullsFirst: false }).order(modul.urut[2] || "id", { ascending: true }).limit(300);
   if (error) { wadah.append(buat("p", "status", "Data belum dapat dimuat: " + error.message)); return; }
   if (!data.length) { wadah.append(buat("p", "", "Belum ada data.")); return; }
   const tabel = buat("table", "tabel"), kepala = buat("tr");
