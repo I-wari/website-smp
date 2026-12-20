@@ -3,101 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SMP Rahmatul Ummah Zafira Qudsia</title>
-  <meta name="description" content="Website resmi SMP Rahmatul Ummah Zafira Qudsia: program, berita, dan informasi penerimaan peserta didik baru.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="latar.css">
-  <link rel="stylesheet" href="halaman.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/admin/crud.css">
 </head>
 <body>
-  <div class="cahaya" aria-hidden="true"></div>
-  <div class="halaman">
-    <div id="slot-header"></div>
+  <main class="login" id="layar-login" hidden>
+    <form class="kartu-login" id="form-login">
+      <h1>Masuk Admin</h1>
+      <p class="sub">Khusus petugas sekolah.</p>
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
+      <button class="tombol" type="submit">Masuk</button>
+      <p class="status" id="status-login" role="status"></p>
+    </form>
+  </main>
 
-    <main>
-      <!-- Foto dan teks di bawah masih CONTOH. Terhubung ke database di Tahap 3. -->
-      <section class="hero">
-        <div class="hero-latar" data-paralaks="0.1" aria-hidden="true"></div>
-        <svg style="position:absolute;z-index:-1" class="titik-dekor td-1" data-paralaks="0.12" width="130" height="220" viewBox="0 0 130 220" aria-hidden="true"><defs><pattern id="tp1" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#C9A24D" fill-opacity=".6"/></pattern></defs><rect width="130" height="220" fill="url(#tp1)"/></svg>
-        <svg style="position:absolute;z-index:-1" class="titik-dekor td-2" data-paralaks="-0.09" width="130" height="220" viewBox="0 0 130 220" aria-hidden="true"><defs><pattern id="tp2" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#C9A24D" fill-opacity=".6"/></pattern></defs><rect width="130" height="220" fill="url(#tp2)"/></svg>
-        <div class="wadah hero-isi">
-          <div>
-            <span class="pil pil-emas">Sekolah Menengah Pertama</span>
-            <h1 data-isi="nama_sekolah">SMP Rahmatul Ummah Zafira Qudsia</h1>
-            <p class="tagline" data-isi="tagline">Membangun Generasi Berakhlak Mulia dan Berwawasan Luas</p>
-            <div class="aksi">
-              <a class="tombol tombol-hijau" href="#ppdb" data-tautan="ppdb">Daftar Sekarang</a>
-              <a class="tombol tombol-garis" href="/profil">Lihat Profil</a>
-            </div>
-          </div>
-          <div class="foto-hero" data-paralaks="-0.05"><img src="foto/hero.jpg" alt="Siswa membaca buku di halaman sekolah" width="1000" height="596"></div>
-        </div>
+  <div class="dasbor" id="layar-dashboard" hidden>
+    <aside class="samping">
+      <p class="merek">Dashboard Admin</p>
+      <nav aria-label="Menu admin">
+        <button type="button" data-panel="ringkasan" aria-current="true">Ringkasan</button>
+        <button type="button" data-panel="pengaturan" aria-current="false">Pengaturan situs</button>
+        <button type="button" data-crud="berita" aria-current="false">Berita</button>
+        <button type="button" data-crud="kategori" aria-current="false">Kategori berita</button>
+        <button type="button" data-crud="pengumuman" aria-current="false">Pengumuman</button>
+        <button type="button" data-crud="agenda" aria-current="false">Agenda</button>
+        <button type="button" data-crud="galeri" aria-current="false">Galeri</button>
+        <span class="segera">Profil, akademik, kesiswaan<small>Segera</small></span>
+        <span class="segera">Pesan masuk<small>Segera</small></span>
+      </nav>
+    </aside>
+    <div class="utama">
+      <header class="bilah">
+        <a href="/" target="_blank" rel="noopener">Lihat website</a>
+        <span id="email-pengguna"></span>
+        <button type="button" class="tombol tombol-garis" id="keluar">Keluar</button>
+      </header>
+
+      <section class="panel" id="panel-ringkasan">
+        <h1>Selamat datang</h1>
+        <p>Anda masuk sebagai admin. Gunakan menu di samping untuk mengelola website.</p>
+        <p>Yang tersedia saat ini: <strong>Pengaturan situs</strong>, <strong>Berita</strong> (dengan foto), <strong>Kategori berita</strong>, <strong>Pengumuman</strong>, dan <strong>Agenda</strong>, dan <strong>Galeri</strong> (album, banyak foto, video YouTube). Menu lainnya menyusul pada bagian berikutnya.</p>
       </section>
 
-      <section class="bagian" id="program">
-        <div class="wadah grid-4">
-          <a class="kartu kartu-ikon" href="/akademik"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12c6-3 12-3 20 2 8-5 14-5 20-2v24c-6-3-12-3-20 2-8-5-14-5-20-2z"/><path d="M24 14v24"/></svg><h3>Kurikulum Terpadu</h3></a>
-          <a class="kartu kartu-ikon" href="/kesiswaan"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 17-16 21C15 39 8 32 8 22V10z"/><path d="M24 15l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-3-5.3 3 1.1-6-4.4-4.1 6-.8z"/></svg><h3>Pembinaan Karakter</h3></a>
-          <a class="kartu kartu-ikon" href="/kesiswaan"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v12a10 10 0 0 1-20 0zM14 10H6c0 8 3 11 8 12M34 10h8c0 8-3 11-8 12M24 28v8M16 42h16M18 36h12"/></svg><h3>Ekstrakurikuler</h3></a>
-          <a class="kartu kartu-ikon" href="#portal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8L4 18l20 10 20-10zM12 23v10c4 4 20 4 24 0V23M44 18v12"/></svg><h3>Portal Akademik</h3></a>
-        </div>
+      <section class="panel" id="panel-pengaturan" hidden>
+        <h1>Pengaturan situs</h1>
+        <form class="form-admin" id="form-pengaturan">
+          <label class="penuh">Nama sekolah<input name="nama_sekolah" required maxlength="150"></label>
+          <label class="penuh">Tagline<input name="tagline" maxlength="200"></label>
+          <label class="penuh">Alamat<input name="alamat" maxlength="250"></label>
+          <label>Telepon<input name="telepon" maxlength="40"></label>
+          <label>Email sekolah<input name="email" type="email" maxlength="254"></label>
+          <label>WhatsApp<input name="whatsapp" inputmode="numeric" maxlength="15" placeholder="6285xxxxxxxxx"><small>Hanya angka, diawali kode negara (62).</small></label>
+          <label>Tautan pendaftaran PPDB<input name="tautan_ppdb" type="url" maxlength="500" placeholder="https://"><small>Dipakai oleh semua tombol "Daftar PPDB".</small></label>
+          <label>Lintang<input name="lintang" inputmode="decimal" placeholder="-5.123456"></label>
+          <label>Bujur<input name="bujur" inputmode="decimal" placeholder="105.123456"></label>
+          <div class="penuh"><button class="tombol" type="submit">Simpan perubahan</button></div>
+          <p class="status penuh" id="status-pengaturan" role="status"></p>
+        </form>
       </section>
 
-      <section class="bagian" id="kegiatan">
-        <div class="pola pola-kanan" data-paralaks="0.08" aria-hidden="true"><i></i></div>
-        <div class="wadah">
-          <div class="kepala-bagian"><h2>Kegiatan Sekolah</h2><a class="tautan-semua" href="/berita">Lihat semua berita</a></div>
-          <div class="slider" role="group" aria-roledescription="carousel" aria-label="Foto kegiatan sekolah">
-            <figure class="slide aktif"><img src="foto/berita-1.jpg" alt="Siswa praktik di laboratorium sains" width="700" height="313"><figcaption><span class="pil">Kegiatan Akademik</span><h3>Kegiatan Belajar di Laboratorium Sains</h3></figcaption></figure>
-            <figure class="slide"><img src="foto/berita-2.jpg" alt="Siswa membaca di perpustakaan" width="700" height="313" loading="lazy"><figcaption><span class="pil">Agenda Sekolah</span><h3>Kegiatan Literasi Bersama di Perpustakaan</h3></figcaption></figure>
-            <figure class="slide"><img src="foto/berita-3.jpg" alt="Upacara di halaman sekolah" width="700" height="313" loading="lazy"><figcaption><span class="pil">Prestasi Siswa</span><h3>Upacara dan Penghargaan Prestasi Siswa</h3></figcaption></figure>
-            <button class="sl-prev" type="button" aria-label="Foto sebelumnya">&lsaquo;</button>
-            <button class="sl-next" type="button" aria-label="Foto berikutnya">&rsaquo;</button>
-            <div class="sl-kontrol"><button class="sl-jeda" type="button">Jeda</button><div class="titik"></div></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="bagian" id="info">
-        <div class="wadah dua-kolom">
-          <div><h2>Pengumuman</h2><ul class="daftar" id="daftar-pengumuman"><li>Memuat…</li></ul></div>
-          <div><h2>Agenda kegiatan</h2><ul class="daftar" id="daftar-agenda"><li>Memuat…</li></ul></div>
-        </div>
-      </section>
-
-      <section class="ppdb" id="ppdb">
-        <div class="wadah">
-          <h2>Penerimaan Peserta Didik Baru</h2>
-          <ol class="langkah">
-            <li><b>1</b>Isi Formulir</li>
-            <li><b>2</b>Unggah Berkas</li>
-            <li><b>3</b>Verifikasi &amp; Pengumuman</li>
-          </ol>
-          <a class="tombol tombol-emas" href="#ppdb" data-tautan="ppdb">Mulai Pendaftaran</a>
-        </div>
-      </section>
-
-      <section class="bagian" id="portal">
-        <div class="pola pola-kiri" data-paralaks="-0.07" aria-hidden="true"><i></i></div>
-        <div class="wadah">
-          <div class="kartu portal">
-            <h3>Portal Orang Tua &amp; Siswa</h3>
-            <div class="chip-baris">
-              <span class="chip chip-nonaktif" aria-disabled="true">Presensi<small>Segera</small></span>
-              <span class="chip chip-nonaktif" aria-disabled="true">Nilai &amp; Rapor<small>Segera</small></span>
-              <span class="chip chip-nonaktif" aria-disabled="true">Jadwal Pelajaran<small>Segera</small></span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <div id="slot-footer"></div>
+      <section class="panel" id="panel-crud" hidden><div id="crud-isi"></div></section>
+    </div>
   </div>
-  <script src="script.js"></script>
-  <script src="beranda.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js" integrity="sha384-Uy/vlYNz38APscT/JdV5Gcyg/lw+9yuqwdWACxs2JfaHBw0fU9vx+utrcidrbO1P" crossorigin="anonymous"></script>
+  <script src="/admin/admin.js"></script>
+  <script src="/admin/crud.js"></script>
+  <script src="/admin/media.js"></script>
 </body>
 </html>
