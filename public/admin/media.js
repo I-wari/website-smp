@@ -35,7 +35,18 @@ async function kelolaMedia(album) {
   const kotakVideo = buat("div", "tambah-media"), urlVideo = buat("input"), ketVideo = buat("input"), tombolVideo = buat("button", "tombol", "Tambah video");
   urlVideo.type = "url"; urlVideo.placeholder = "https://www.youtube.com/watch?v=..."; ketVideo.placeholder = "Keterangan video (opsional)"; ketVideo.maxLength = 200; tombolVideo.type = "button";
   kotakVideo.append(buat("h2", "", "Tambah video YouTube"), urlVideo, ketVideo, tombolVideo);
-  wadah.append(kotakFoto, kotakVideo, status, grid);
+  const spanduk = buat("p", "status"), hitung = buat("p", "meta-kecil");
+  spanduk.style.fontWeight = "600";
+  if (album.status === "terbit") {
+    spanduk.style.color = "#0F5A43";
+    spanduk.append("Album ini TERBIT. Foto dan video tampil di dalam halaman albumnya (bukan di daftar galeri): ");
+    const tautan = buat("a", "", "buka halaman album di website"); tautan.href = "/galeri?a=" + encodeURIComponent(album.slug); tautan.target = "_blank"; tautan.rel = "noopener";
+    spanduk.append(tautan, ".");
+  } else {
+    spanduk.style.color = "#B3402F";
+    spanduk.textContent = "Album ini masih berstatus DRAF, jadi isinya belum tampil di website. Kembali ke daftar album, klik Ubah, lalu ubah status menjadi Terbit.";
+  }
+  wadah.append(spanduk, kotakFoto, kotakVideo, status, hitung, grid);
 
   const urutanBerikut = async () => {
     const { data } = await db.from("galeri_media").select("urutan").eq("galeri_id", album.id).order("urutan", { ascending: false }).limit(1);
@@ -46,8 +57,9 @@ async function kelolaMedia(album) {
     const { data, error } = await db.from("galeri_media").select("*").eq("galeri_id", album.id).order("urutan").order("id");
     grid.replaceChildren();
     if (error) { tulis(status, "Gagal memuat: " + pesanGalat(error)); return; }
-    if (!data.length) { grid.append(buat("p", "", "Album ini belum berisi foto atau video.")); return; }
+    if (!data.length) { hitung.textContent = ""; grid.append(buat("p", "", "Album ini belum berisi foto atau video.")); return; }
     data.forEach((m) => grid.append(kartuMedia(m)));
+    hitung.textContent = `Isi album: ${data.filter((m) => m.jenis === "foto").length} foto dan ${data.filter((m) => m.jenis === "video").length} video.`;
   }
 
   function kartuMedia(m) {
@@ -129,5 +141,11 @@ MODUL.galeri = {
     { n: "sampul", l: "Foto sampul album", t: "foto" },
     { n: "status", l: "Status", t: "status", s: 1 },
   ],
-  ekstra: [{ label: "Foto dan video", jalankan: kelolaMedia }],
+  ekstra: [
+    { label: "Foto dan video", jalankan: kelolaMedia },
+    { label: "Lihat di website", jalankan: (r) => {
+      if (r.status !== "terbit") { alert("Album ini masih berstatus Draf, jadi belum tampil di website. Klik Ubah lalu ubah statusnya menjadi Terbit."); return; }
+      window.open("/galeri?a=" + encodeURIComponent(r.slug), "_blank", "noopener");
+    } },
+  ],
 };
