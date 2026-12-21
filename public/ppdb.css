@@ -1,0 +1,31 @@
+/* ppdb.css: halaman PPDB (informasi, formulir, kartu akses, unggah dokumen) */
+.ppdb-ringkas { display: grid; gap: .8rem; justify-items: start; padding: 1.5rem; margin-bottom: 2rem; max-width: 760px; }
+.ppdb-ringkas h2 { margin: 0; }
+.info-ppdb { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.2rem; margin: 0; }
+.info-ppdb dt { font-weight: 600; color: var(--hijau); }
+.info-ppdb dd { margin: 0; }
+.teks-privasi { margin-bottom: 3rem; }
+.form-ppdb { grid-template-columns: 1fr 1fr; max-width: 760px; padding-bottom: 2rem; }
+.form-ppdb .penuh { grid-column: 1 / -1; }
+.form-ppdb select { padding: .7rem 1rem; border: 1px solid var(--garis); border-radius: 10px; font: inherit; background: var(--putih); }
+.form-ppdb textarea { padding: .7rem 1rem; border: 1px solid var(--garis); border-radius: 10px; font: inherit; background: var(--putih); }
+.form-ppdb select:focus-visible, .form-ppdb textarea:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.centang { display: flex; align-items: flex-start; gap: .6rem; font-weight: 400; }
+.centang input { width: 1.2rem; height: 1.2rem; margin-top: .25rem; flex: none; }
+.status-daftar.galat, .meta-kecil.galat { color: #B3402F; font-weight: 600; }
+.meta-kecil.ok { color: #0F5A43; font-weight: 600; }
+.kartu-akses { max-width: 560px; margin: 1rem 0 2rem; padding: 1.4rem 1.6rem; border: 2px solid var(--emas); border-radius: var(--radius); background: #FFFCF4; }
+.kartu-akses h2 { margin-top: 0; font-size: 1.3rem; }
+.kartu-akses dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.2rem; margin: 1rem 0; }
+.kartu-akses dt { font-weight: 600; }
+.kartu-akses dd { margin: 0; font: 600 1.15rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; }
+.aksi-kartu { display: flex; gap: .6rem; flex-wrap: wrap; }
+.daftar-unggah { display: grid; gap: .8rem; max-width: 760px; margin: 1rem 0; }
+.baris-unggah { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--putih); box-shadow: var(--bayang); }
+.baris-unggah input { max-width: 100%; }
+.tombol:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 700px) { .form-ppdb { grid-template-columns: 1fr; } }
+@media print {
+  .topbar, .header, .footer, .cahaya, .judul-halaman, .aksi-kartu, .daftar-unggah, .status-daftar, #slot-header, #slot-footer, .tombol { display: none !important; }
+  body { background: #fff; } .kartu-akses { border-color: #000; background: #fff; }
+}
