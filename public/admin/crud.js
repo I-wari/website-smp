@@ -236,5 +236,5 @@ document.querySelectorAll("[data-crud]").forEach((b) => b.addEventListener("clic
   modul = MODUL[b.dataset.crud];
   document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== "panel-crud"; });
   document.querySelectorAll("[data-panel], [data-crud]").forEach((x) => x.setAttribute("aria-current", String(x === b)));
-  tampilDaftar();
+  (modul.tampil || tampilDaftar)();
 }));
