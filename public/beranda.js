@@ -19,6 +19,8 @@ function isiDaftar(id, baris, teksKosong, buatTeks) {
 }
 
 async function halamanMulai() {
+  // Tombol PPDB mengarah ke halaman PPDB online, kecuali tautan eksternal diatur di Pengaturan situs.
+  document.querySelectorAll('[data-tautan="ppdb"]').forEach((a) => { if (!a.target) a.href = "/ppdb"; });
   try {
     const berita = (await ambilTabel("berita?select=judul,slug,foto_utama,kategori_berita(nama)&unggulan=eq.true&order=diterbitkan_pada.desc&limit=5")).filter((b) => urlFoto(b.foto_utama));
     if (berita.length) {
