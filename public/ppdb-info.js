@@ -16,7 +16,9 @@ async function halamanMulai() {
     [["Tahun ajaran", per.tahun_ajaran], ["Jadwal", waktuLengkap(per.buka) + " sampai " + waktuLengkap(per.tutup)], ["Jalur", (per.jalur || []).join(", ")], ["Kuota", per.kuota ? per.kuota + " siswa" : ""]]
       .forEach(([k, v]) => { if (v) info.append(el("dt", "", k), el("dd", "", v)); });
     kartu.append(info);
-    if (dibuka) { const a = el("a", "tombol tombol-hijau", "Mulai pendaftaran"); a.href = "/ppdb-daftar"; kartu.append(a); }
+    const aksi = el("div", "aksi");
+    if (dibuka) { const a = el("a", "tombol tombol-hijau", "Mulai pendaftaran"); a.href = "/ppdb-daftar"; aksi.append(a); }
+    const cek = el("a", "tombol tombol-garis", "Cek status pendaftaran"); cek.href = "/ppdb-status"; aksi.append(cek); kartu.append(aksi);
     kotak.append(kartu);
 
     const bagian = (judul, isi) => { const s = el("section", "bagian-teks"); s.append(el("h2", "", judul)); s.append(isi); kotak.append(s); };
