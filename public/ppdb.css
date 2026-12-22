@@ -29,3 +29,17 @@
   .topbar, .header, .footer, .cahaya, .judul-halaman, .aksi-kartu, .daftar-unggah, .status-daftar, #slot-header, #slot-footer, .tombol { display: none !important; }
   body { background: #fff; } .kartu-akses { border-color: #000; background: #fff; }
 }
+
+/* ===== Cek status, bukti cetak ===== */
+.form-masuk { max-width: 420px; grid-template-columns: 1fr; }
+.hasil-status { display: grid; gap: .5rem; max-width: 760px; padding-bottom: 3rem; }
+.hasil-status .bagian-teks { margin-bottom: 1rem; }
+.hasil-status .aksi { margin-top: 1rem; }
+.bukti { display: none; }
+@media print {
+  .hasil-status > :not(.bukti) { display: none !important; }
+  .hasil-status > .bukti { display: block !important; max-width: none; padding: 1rem 0; color: #000; }
+  .bukti h2 { font-size: 18pt; margin: 0; } .bukti h3 { font-size: 14pt; margin: .2rem 0 1rem; }
+  .bukti dl { display: grid; grid-template-columns: 12rem 1fr; gap: .35rem 1rem; margin: 0 0 1rem; }
+  .bukti dt { font-weight: 600; } .bukti dd { margin: 0; }
+}
