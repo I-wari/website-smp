@@ -96,7 +96,7 @@ function buatBidang(b, baris) {
   else if (b.t === "pilihan") { e = buat("select"); const o = buat("option", "", "(tanpa kategori)"); o.value = ""; e.append(o); isiPilihan(e, b, nilai); }
   else { e = buat("input"); e.type = b.t === "centang" ? "checkbox" : b.t === "tanggal" ? "date" : b.t === "angka" ? "number" : b.t === "waktu" ? "datetime-local" : "text"; }
   e.name = b.n; if (b.maks) e.maxLength = b.maks; if (b.wajib) e.required = true;
-  if (b.t === "centang") e.checked = !!nilai;
+  if (b.t === "centang") e.checked = baris ? !!nilai : !!b.awal;
   else if (b.t === "waktu") e.value = keInputWaktu(nilai);
   else if (b.t === "status") e.value = nilai || (b.opsi ? b.opsi[0][0] : "draft");
   else if (b.t !== "pilihan") e.value = nilai ?? (b.t === "tanggal" && b.wajib ? hariIni : "");
@@ -111,6 +111,7 @@ function ambilNilai(f) {
     let x = b.t === "centang" ? e.checked : e.value.trim() || null;
     if (b.t === "waktu" && x) x = new Date(x).toISOString();
     if (b.t === "angka") x = x ? Number(x) : (b.nol ? 0 : null);
+    if (b.t === "larik") x = x ? x.split(",").map((t) => t.trim()).filter(Boolean) : [];
     if (b.t === "pilihan" && x) x = Number(x);
     v[b.n] = x;
   }
