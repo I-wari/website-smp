@@ -16,6 +16,9 @@ Object.assign(MODUL, {
       { n: "jalur", l: "Jalur pendaftaran, pisahkan dengan koma (contoh: reguler, prestasi)", t: "larik", wajib: true },
       { n: "buka", l: "Waktu pendaftaran dibuka", t: "waktu", wajib: true, s: 1 },
       { n: "tutup", l: "Waktu pendaftaran ditutup", t: "waktu", wajib: true, s: 1 },
+      { n: "daftar_ulang_buka", l: "Daftar ulang dibuka (opsional)", t: "waktu", s: 1 },
+      { n: "daftar_ulang_tutup", l: "Daftar ulang ditutup (opsional)", t: "waktu", s: 1 },
+      { n: "daftar_ulang_info", l: "Informasi daftar ulang (tempat, berkas asli yang dibawa, biaya bila ada)", t: "area", baris: 5 },
       { n: "syarat", l: "Persyaratan (awali tiap butir dengan tanda - dan spasi)", t: "area", baris: 6 },
       { n: "alur", l: "Alur pendaftaran (awali tiap butir dengan tanda - dan spasi)", t: "area", baris: 6 },
       { n: "pengumuman_teks", l: "Teks pengumuman hasil (tampil setelah hasil diumumkan)", t: "area", baris: 4 },
@@ -83,7 +86,32 @@ function renderDaftarPendaftar(pesan = "") {
   selPer.addEventListener("change", () => { saring.periode = selPer.value; gambar(); });
   selSt.addEventListener("change", () => { saring.status = selSt.value; gambar(); });
   cari.addEventListener("input", () => { saring.cari = cari.value.trim(); gambar(); });
-  bar.append(selPer, selSt, cari); wadah.append(bar, isi); gambar();
+  const unduh = tombolKecil("Ekspor CSV", "tombol-garis", () => eksporCsv(unduh));
+  bar.append(selPer, selSt, cari, unduh); wadah.append(bar, isi); gambar();
+}
+
+// ---------- Ekspor data (CSV, bisa dibuka di Excel) ----------
+// Sel yang diawali = + - @ diberi tanda kutip agar tidak dijalankan sebagai rumus oleh Excel.
+const amanCsv = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+async function eksporCsv(tombol) {
+  const st = $("crud-isi").querySelector(".status");
+  if (!confirm("File ini berisi data pribadi calon siswa dan orang tua. Simpan dengan aman, jangan dibagikan sembarangan, dan hapus bila sudah tidak diperlukan. Lanjutkan?")) return;
+  tombol.disabled = true;
+  let q = db.from("ppdb_pendaftar").select("nomor,nama_lengkap,nisn,jenis_kelamin,tempat_lahir,tanggal_lahir,asal_sekolah,alamat,nama_wali,hubungan_wali,telepon_wali,email_wali,jalur,status,dibuat_pada,periode_id").order("dibuat_pada", { ascending: true }).limit(5000);
+  if (saring.periode) q = q.eq("periode_id", Number(saring.periode));
+  if (saring.status) q = q.eq("status", saring.status);
+  const { data, error } = await q;
+  tombol.disabled = false;
+  if (error) { tulis(st, "Ekspor gagal: " + pesanGalat(error)); return; }
+  const k = saring.cari.toLowerCase(), baris = data.filter((p) => !k || p.nama_lengkap.toLowerCase().includes(k) || p.nomor.toLowerCase().includes(k));
+  if (!baris.length) { tulis(st, "Tidak ada data untuk diekspor."); return; }
+  const kepala = ["Nomor", "Nama lengkap", "NISN", "Jenis kelamin", "Tempat lahir", "Tanggal lahir", "Asal sekolah", "Alamat", "Nama orang tua/wali", "Hubungan", "WhatsApp", "Email", "Jalur", "Status", "Tanggal daftar"];
+  const isi = baris.map((p) => [p.nomor, p.nama_lengkap, p.nisn, p.jenis_kelamin === "L" ? "Laki-laki" : "Perempuan", p.tempat_lahir, p.tanggal_lahir, p.asal_sekolah, p.alamat, p.nama_wali, p.hubungan_wali, p.telepon_wali, p.email_wali, p.jalur, LABEL_PPDB[p.status] || p.status, p.dibuat_pada].map(amanCsv).join(","));
+  const csv = "\uFEFF" + [kepala.map(amanCsv).join(","), ...isi].join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a");
+  a.href = url; a.download = "pendaftar-ppdb-" + new Date().toLocaleDateString("sv-SE") + ".csv"; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  await db.rpc("catat_ekspor", { p_jumlah: baris.length });
+  tulis(st, `${baris.length} pendaftar diekspor. Simpan file dengan aman.`, true);
 }
 
 // ---------- Detail pendaftar ----------
