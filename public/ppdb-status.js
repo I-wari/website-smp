@@ -64,6 +64,16 @@ function tampilHasil(sesi, d) {
     el("h2", "", d.data.nama_lengkap), el("p", "meta-kecil", `${d.nomor}, ${d.periode}`), el("p", "", KETERANGAN[d.status] || ""));
   if (d.catatan) kartu.append(el("p", "status-daftar galat", "Catatan dari sekolah: " + d.catatan));
   w.append(kartu);
+  if (d.daftar_ulang) {
+    const du = d.daftar_ulang, s = el("section", "bagian-teks");
+    s.append(el("h2", "", "Daftar ulang"));
+    if (du.selesai) s.append(el("p", "meta-kecil ok", "Daftar ulang Anda sudah dikonfirmasi oleh sekolah."));
+    else {
+      if (du.buka || du.tutup) s.append(el("p", "", "Jadwal: " + (du.buka ? waktuLengkap(du.buka) : "segera") + " sampai " + (du.tutup ? waktuLengkap(du.tutup) : "diumumkan kemudian") + "."));
+      s.append(du.info ? teksKeDom(du.info) : el("p", "", "Informasi daftar ulang akan disampaikan oleh sekolah."));
+    }
+    w.append(s);
+  }
   if (d.pengumuman) { const s = el("section", "bagian-teks"); s.append(el("h2", "", "Pengumuman"), teksKeDom(d.pengumuman)); w.append(s); }
 
   const bagianData = el("section", "bagian-teks");
