@@ -4,6 +4,13 @@ const LABEL_PPDB = { draft: "Belum dikirim", menunggu_verifikasi: "Menunggu veri
 const BERIKUTNYA = { menunggu_verifikasi: ["terverifikasi", "perlu_perbaikan"], perlu_perbaikan: ["terverifikasi"], terverifikasi: ["lulus_seleksi", "tidak_lulus", "perlu_perbaikan"],
   lulus_seleksi: ["tidak_lulus", "daftar_ulang_selesai", "terverifikasi"], tidak_lulus: ["lulus_seleksi", "terverifikasi"], daftar_ulang_selesai: ["lulus_seleksi"] };
 const HIJAU_PPDB = ["terverifikasi", "lulus_seleksi", "daftar_ulang_selesai"];
+const PETUNJUK_CATATAN = {
+  perlu_perbaikan: "Catatan perbaikan (WAJIB; terlihat oleh pendaftar di halaman status)",
+  lulus_seleksi: "Pesan pribadi untuk pendaftar ini (opsional; terlihat setelah hasil diumumkan)",
+  tidak_lulus: "Pesan pribadi untuk pendaftar ini (opsional; terlihat setelah hasil diumumkan)",
+  daftar_ulang_selesai: "Catatan internal daftar ulang (tidak terlihat oleh pendaftar)",
+  lain: "Catatan internal (tidak terlihat oleh pendaftar)",
+};
 
 Object.assign(MODUL, {
   periode: {
@@ -21,7 +28,9 @@ Object.assign(MODUL, {
       { n: "daftar_ulang_info", l: "Informasi daftar ulang (tempat, berkas asli yang dibawa, biaya bila ada)", t: "area", baris: 5 },
       { n: "syarat", l: "Persyaratan (awali tiap butir dengan tanda - dan spasi)", t: "area", baris: 6 },
       { n: "alur", l: "Alur pendaftaran (awali tiap butir dengan tanda - dan spasi)", t: "area", baris: 6 },
-      { n: "pengumuman_teks", l: "Teks pengumuman hasil (tampil setelah hasil diumumkan)", t: "area", baris: 4 },
+      { n: "pengumuman_teks", l: "Pengumuman UMUM untuk semua pendaftar (opsional, tampil setelah hasil diumumkan)", t: "area", baris: 3 },
+      { n: "pengumuman_lulus", l: "Pengumuman untuk yang LULUS (hanya dilihat pendaftar yang lulus)", t: "area", baris: 4 },
+      { n: "pengumuman_tidak_lulus", l: "Pengumuman untuk yang TIDAK LULUS (hanya dilihat pendaftar yang tidak lulus)", t: "area", baris: 4 },
       { n: "hasil_dipublikasikan", l: "Umumkan hasil seleksi kepada pendaftar (status lulus atau tidak lulus mulai terlihat)", t: "centang" },
       { n: "status", l: "Status", t: "status", opsi: [["draft", "Draf (belum tampil)"], ["aktif", "Aktif (tampil dan menerima pendaftaran)"], ["ditutup", "Ditutup (informasi tetap tampil)"]] },
     ],
@@ -87,7 +96,48 @@ function renderDaftarPendaftar(pesan = "") {
   selSt.addEventListener("change", () => { saring.status = selSt.value; gambar(); });
   cari.addEventListener("input", () => { saring.cari = cari.value.trim(); gambar(); });
   const unduh = tombolKecil("Ekspor CSV", "tombol-garis", () => eksporCsv(unduh));
-  bar.append(selPer, selSt, cari, unduh); wadah.append(bar, isi); gambar();
+  const massal = tombolKecil("Tetapkan hasil massal", "tombol-garis", () => tampilMassal());
+  bar.append(selPer, selSt, cari, unduh, massal); wadah.append(bar, isi); gambar();
+}
+
+// ---------- Penetapan hasil massal ----------
+function tampilMassal() {
+  const wadah = $("crud-isi"), status = buat("p", "status"), hasil = buat("div");
+  const gaya = "padding:.6rem .8rem;border:1px solid #DDE5E0;border-radius:10px;font:inherit;width:100%";
+  wadah.replaceChildren(buat("h1", "", "Tetapkan hasil massal"), tombolKecil("Kembali ke daftar pendaftar", "tombol-garis", () => tampilPendaftar()),
+    buat("p", "", 'Hasil baru terlihat oleh pendaftar setelah Anda mencentang "Umumkan hasil" pada PPDB: Periode. Perubahan mengikuti aturan peralihan status yang sama, misalnya hanya yang berstatus Terverifikasi yang bisa ditetapkan lulus atau tidak lulus.'));
+  const tampilHasil = (h) => {
+    hasil.replaceChildren(buat("p", "meta-kecil ok", `Berhasil: ${h.berhasil}` + (Array.isArray(h.gagal) ? `. Gagal: ${h.gagal.length}.` : h.gagal ? `. Gagal: ${h.gagal}.` : ".")));
+    (Array.isArray(h.gagal) ? h.gagal : []).forEach((g) => hasil.append(buat("p", "meta-kecil", `${g.nomor}: ${g.alasan}`)));
+  };
+  const k1 = buat("div", "tambah-media"), pilih = buat("select"), nomor = buat("textarea"), pesan = buat("textarea"), terapkan = buat("button", "tombol", "Terapkan ke nomor ini");
+  [["lulus_seleksi", "Lulus seleksi"], ["tidak_lulus", "Tidak lulus"], ["terverifikasi", "Kembalikan ke Terverifikasi"]].forEach(([v, t]) => { const o = buat("option", "", t); o.value = v; pilih.append(o); });
+  nomor.rows = 8; nomor.placeholder = "Tempel nomor pendaftaran, satu per baris atau dipisah koma"; pesan.rows = 2; pesan.maxLength = 500; pesan.placeholder = "Pesan pribadi untuk semua nomor ini (opsional, terlihat pendaftar setelah hasil diumumkan)";
+  [pilih, nomor, pesan].forEach((e) => { e.style.cssText = gaya; }); terapkan.type = "button";
+  k1.append(buat("h2", "", "1. Tetapkan berdasarkan daftar nomor"), pilih, nomor, pesan, terapkan);
+  terapkan.addEventListener("click", async () => {
+    const daftar = [...new Set(nomor.value.split(/[\s,;]+/).map((x) => x.trim().toUpperCase()).filter(Boolean))];
+    if (!daftar.length) { tulis(status, "Tempel minimal satu nomor pendaftaran."); return; }
+    if (!confirm(`Tetapkan ${daftar.length} nomor menjadi "${LABEL_PPDB[pilih.value]}"?`)) return;
+    terapkan.disabled = true;
+    const { data: h, error } = await db.rpc("ppdb_ubah_status_massal", { p_nomor: daftar, p_status: pilih.value, p_catatan: pesan.value.trim() || null });
+    terapkan.disabled = false;
+    if (error || !h.ok) { tulis(status, error ? "Gagal: " + pesanGalat(error) : h.galat); return; }
+    tulis(status, "Selesai.", true); tampilHasil(h);
+  });
+  const k2 = buat("div", "tambah-media"), selPer = buat("select"), pesan2 = buat("textarea"), sisa = buat("button", "tombol tombol-bahaya", "Jadikan sisanya TIDAK LULUS");
+  daftarPeriode.forEach((p) => { const o = buat("option", "", p.nama); o.value = String(p.id); selPer.append(o); });
+  pesan2.rows = 2; pesan2.maxLength = 500; pesan2.placeholder = "Pesan pribadi untuk yang tidak lulus (opsional, misalnya: kuota terpenuhi)"; [selPer, pesan2].forEach((e) => { e.style.cssText = gaya; }); sisa.type = "button";
+  k2.append(buat("h2", "", "2. Sisanya menjadi tidak lulus"), buat("p", "meta-kecil", 'Semua pendaftar pada periode terpilih yang masih berstatus "Terverifikasi" (belum ditetapkan lulus) akan menjadi "Tidak lulus". Lakukan setelah langkah 1 selesai.'), selPer, pesan2, sisa);
+  sisa.addEventListener("click", async () => {
+    if (!selPer.value || !confirm("Semua pendaftar yang masih Terverifikasi pada periode ini akan menjadi TIDAK LULUS. Lanjutkan?")) return;
+    sisa.disabled = true;
+    const { data: h, error } = await db.rpc("ppdb_tidak_lulus_sisa", { p_periode: Number(selPer.value), p_catatan: pesan2.value.trim() || null });
+    sisa.disabled = false;
+    if (error || !h.ok) { tulis(status, error ? "Gagal: " + pesanGalat(error) : h.galat); return; }
+    tulis(status, "Selesai.", true); tampilHasil(h);
+  });
+  wadah.append(k1, k2, status, hasil);
 }
 
 // ---------- Ekspor data (CSV, bisa dibuka di Excel) ----------
@@ -133,7 +183,7 @@ async function bukaPendaftar(id, pesan = "") {
   const wadah = $("crud-isi");
   wadah.replaceChildren(buat("h1", "", "Detail pendaftar"), buat("p", "status", "Memuat…"));
   const [{ data: p, error }, { data: dok }, { data: riw }, { data: jenis }] = await Promise.all([
-    db.from("ppdb_pendaftar").select("id,periode_id,nomor,nama_lengkap,nisn,jenis_kelamin,tempat_lahir,tanggal_lahir,asal_sekolah,alamat,nama_wali,hubungan_wali,telepon_wali,email_wali,jalur,status,catatan_admin,persetujuan_pada,dibuat_pada").eq("id", id).single(),
+    db.from("ppdb_pendaftar").select("id,periode_id,nomor,nama_lengkap,nisn,jenis_kelamin,tempat_lahir,tanggal_lahir,asal_sekolah,alamat,nama_wali,hubungan_wali,telepon_wali,email_wali,jalur,status,catatan_admin,pesan_hasil,persetujuan_pada,dibuat_pada").eq("id", id).single(),
     db.from("ppdb_dokumen").select("id,path,nama_asli,ukuran,tipe,diunggah_pada,jenis_id").eq("pendaftar_id", id).order("id"),
     db.from("ppdb_verifikasi").select("status_lama,status_baru,catatan,dibuat_pada").eq("pendaftar_id", id).order("id", { ascending: false }),
     db.from("ppdb_jenis_dokumen").select("id,nama,wajib").eq("aktif", true).order("urutan")]);
@@ -164,8 +214,9 @@ async function bukaPendaftar(id, pesan = "") {
     const pilih = buat("select"), catatan = buat("textarea"), terapkan = buat("button", "tombol", "Terapkan status");
     berikut.forEach((s) => { const o = buat("option", "", LABEL_PPDB[s]); o.value = s; pilih.append(o); });
     pilih.style.cssText = "padding:.6rem .8rem;border:1px solid #DDE5E0;border-radius:10px;font:inherit"; catatan.rows = 3; catatan.maxLength = 500; terapkan.type = "button";
-    catatan.placeholder = "Catatan (wajib untuk Perlu perbaikan; terlihat oleh pendaftar)"; catatan.style.cssText = "padding:.6rem .8rem;border:1px solid #DDE5E0;border-radius:10px;font:inherit;width:100%";
-    if (p.catatan_admin) tindakan.append(buat("p", "meta-kecil", "Catatan saat ini: " + p.catatan_admin));
+    const aturCatatan = () => { catatan.placeholder = PETUNJUK_CATATAN[pilih.value] || PETUNJUK_CATATAN.lain; }; pilih.addEventListener("change", aturCatatan); aturCatatan(); catatan.style.cssText = "padding:.6rem .8rem;border:1px solid #DDE5E0;border-radius:10px;font:inherit;width:100%";
+    if (p.catatan_admin) tindakan.append(buat("p", "meta-kecil", "Catatan perbaikan saat ini: " + p.catatan_admin));
+    if (p.pesan_hasil) tindakan.append(buat("p", "meta-kecil", "Pesan hasil saat ini: " + p.pesan_hasil));
     terapkan.addEventListener("click", async () => {
       terapkan.disabled = true;
       const { data: h, error: galat } = await db.rpc("ppdb_ubah_status", { p_id: p.id, p_status: pilih.value, p_catatan: catatan.value.trim() || null });
