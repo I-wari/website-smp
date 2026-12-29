@@ -74,7 +74,13 @@ function tampilHasil(sesi, d) {
     }
     w.append(s);
   }
-  if (d.pengumuman) { const s = el("section", "bagian-teks"); s.append(el("h2", "", "Pengumuman"), teksKeDom(d.pengumuman)); w.append(s); }
+  if (d.pengumuman_hasil || d.pesan_hasil || d.pengumuman) {
+    const s = el("section", "bagian-teks"); s.append(el("h2", "", "Pengumuman"));
+    if (d.pengumuman_hasil) s.append(teksKeDom(d.pengumuman_hasil));
+    if (d.pesan_hasil) { const b = el("div", "kartu ppdb-ringkas"); b.append(el("h3", "", "Pesan untuk Anda"), el("p", "", d.pesan_hasil)); s.append(b); }
+    if (d.pengumuman) s.append(teksKeDom(d.pengumuman));
+    w.append(s);
+  }
 
   const bagianData = el("section", "bagian-teks");
   bagianData.append(el("h2", "", "Data calon siswa"), rincian(d));
